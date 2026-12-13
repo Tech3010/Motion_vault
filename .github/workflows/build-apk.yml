@@ -108,7 +108,9 @@ jobs:
             -DWITH_OPENJPEG=OFF \
             -DWITH_FFMPEG=OFF \
             -DWITH_GSTREAMER=OFF \
-            -DWITH_V4L=OFF
+            -DWITH_V4L=OFF \
+            -DWITH_PROTOBUF=OFF \
+            -DBUILD_PROTOBUF=OFF
 
           "$CMAKE_BIN" --build /tmp/ocv_build --target install --parallel $(nproc)
           rm -rf /tmp/ocv_src /tmp/ocv_build
@@ -132,6 +134,26 @@ jobs:
             echo "ERROR: libopencv_videostab.a missing!"
             exit 1
           fi
+          echo "Checking OpenCVModules.cmake for missing unused 3rdparty static archives..."
+          LLVM_AR="$ANDROID_HOME/ndk/${NDK_VERSION}/toolchains/llvm/prebuilt/linux-x86_64/bin/llvm-ar"
+          python3 - "$GITHUB_WORKSPACE/third_party/opencv-android" "$LLVM_AR" << 'PYEOF'
+          import os, re, subprocess, sys
+          root, llvm_ar = sys.argv[1], sys.argv[2]
+          for dirpath, _, files in os.walk(root):
+              for fn in files:
+                  if fn != "OpenCVModules.cmake":
+                      continue
+                  p = os.path.join(dirpath, fn)
+                  txt = open(p, "r", encoding="utf-8").read()
+                  # Resolve ${_IMPORT_PREFIX} relative to abi-arm64-v8a/OpenCVModules.cmake (4 levels up to opencv-android)
+                  prefix = os.path.abspath(os.path.join(dirpath, "../../../.."))
+                  for m in re.finditer(r'"\$\{_IMPORT_PREFIX\}(/[^"]+\.a)"', txt):
+                      target = prefix + m.group(1)
+                      if not os.path.exists(target) and "/3rdparty/" in target:
+                          os.makedirs(os.path.dirname(target), exist_ok=True)
+                          print(f"Stubbing missing unused 3rdparty archive: {target}")
+                          subprocess.run([llvm_ar, "rcs", target], check=True)
+          PYEOF
           echo "OPENCV_ANDROID_SDK=$OCV_DIR" >> $GITHUB_ENV
 
       - name: Setup Gradle
