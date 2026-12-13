@@ -7,6 +7,8 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Enforce 16 KB page-size alignment on arm64-v8a
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
 
+set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE BOTH)
+
 find_package(OpenCV REQUIRED COMPONENTS
     core
     imgproc

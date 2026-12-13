@@ -6,6 +6,7 @@ plugins {
 android {
     namespace = "com.motionvault.app"
     compileSdk = 35
+    ndkVersion = "27.2.12479018"
 
     defaultConfig {
         applicationId = "com.motionvault.app"
@@ -60,6 +61,9 @@ android {
     }
 
     packaging {
+        resources {
+            excludes += listOf("META-INF/AL2.0", "META-INF/LGPL2.1")
+        }
         jniLibs {
             // Required for 16 KB page-size alignment on Android 15+
             useLegacyPackaging = false
@@ -71,7 +75,7 @@ android {
 dependencies {
     implementation("androidx.core:core-ktx:1.15.0")
     implementation("androidx.appcompat:appcompat:1.7.0")
-    implementation("androidx.webkit:webkit:1.18.0")
+    implementation("androidx.webkit:webkit:1.12.1")
     implementation("org.jetbrains.kotlinx:kotlinx-coroutines-android:1.9.0")
 
     // Full FFmpegKit GPL with 16 KB page-size alignment (verified from Conversion Vault)
