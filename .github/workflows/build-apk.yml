@@ -2,7 +2,7 @@ name: Build Motion Vault APK (M1)
 
 on:
   push:
-    branches: [ "main" ]
+    branches: [ "main", "master" ]
   workflow_dispatch:
 
 jobs:
