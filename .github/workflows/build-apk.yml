@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: third_party/opencv-android
-          key: opencv-${{ env.OPENCV_VERSION }}-arm64-v8a-16kb-v1
+          key: opencv-${{ env.OPENCV_VERSION }}-arm64-v8a-16kb-v2
 
       - name: Build minimal OpenCV + opencv_contrib for Android arm64-v8a (16KB)
         if: steps.cache-opencv.outputs.cache-hit != 'true'
@@ -88,10 +88,31 @@ jobs:
             -DBUILD_opencv_python2=OFF \
             -DBUILD_opencv_python3=OFF \
             -DWITH_CUDA=OFF \
-            -DWITH_OPENCL=OFF
+            -DWITH_OPENCL=OFF \
+            -DWITH_ITT=OFF \
+            -DWITH_IPP=OFF \
+            -DWITH_TBB=OFF \
+            -DBUILD_PNG=OFF \
+            -DBUILD_JPEG=OFF \
+            -DBUILD_TIFF=OFF \
+            -DBUILD_WEBP=OFF \
+            -DBUILD_OPENEXR=OFF \
+            -DBUILD_JASPER=OFF \
+            -DBUILD_OPENJPEG=OFF
 
           "$CMAKE_BIN" --build /tmp/ocv_build --target install --parallel $(nproc)
           rm -rf /tmp/ocv_src /tmp/ocv_build
+
+      - name: Locate OpenCVConfig.cmake
+        run: |
+          OCV_CFG=$(find "${GITHUB_WORKSPACE}/third_party/opencv-android" -name "OpenCVConfig.cmake" | head -n 1)
+          if [ -z "$OCV_CFG" ]; then
+            echo "ERROR: OpenCVConfig.cmake not found!"
+            exit 1
+          fi
+          OCV_DIR=$(dirname "$OCV_CFG")
+          echo "Found OpenCVConfig.cmake in: $OCV_DIR"
+          echo "OPENCV_ANDROID_SDK=$OCV_DIR" >> $GITHUB_ENV
 
       - name: Setup Gradle
         uses: gradle/actions/setup-gradle@v4
@@ -100,7 +121,6 @@ jobs:
 
       - name: Build Signed Release APK (arm64-v8a 16KB)
         env:
-          OPENCV_ANDROID_SDK: "${{ github.workspace }}/third_party/opencv-android/sdk/native/jni"
           EIGEN3_INCLUDE_DIR: "${{ github.workspace }}/third_party/eigen"
         run: gradle assembleRelease --stacktrace
 
