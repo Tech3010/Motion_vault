@@ -1,4 +1,4 @@
-name: Build Motion Vault APK (M1)
+name: Build Motion Vault APK (M2)
 
 on:
   push:
@@ -54,7 +54,7 @@ jobs:
         uses: actions/cache@v4
         with:
           path: third_party/opencv-android
-          key: opencv-${{ env.OPENCV_VERSION }}-arm64-v8a-16kb-v2
+          key: opencv-${{ env.OPENCV_VERSION }}-arm64-v8a-16kb-v3
 
       - name: Build minimal OpenCV + opencv_contrib for Android arm64-v8a (16KB)
         if: steps.cache-opencv.outputs.cache-hit != 'true'
@@ -78,7 +78,7 @@ jobs:
             -DCMAKE_SHARED_LINKER_FLAGS="-Wl,-z,max-page-size=16384" \
             -DCMAKE_INSTALL_PREFIX="${GITHUB_WORKSPACE}/third_party/opencv-android" \
             -DOPENCV_EXTRA_MODULES_PATH="/tmp/ocv_src/opencv_contrib-${OPENCV_VERSION}/modules" \
-            -DBUILD_LIST="core,imgproc,video,calib3d,features2d,flann,photo,ximgproc,videostab" \
+            -DBUILD_LIST="core,imgproc,imgcodecs,videoio,video,calib3d,features2d,flann,photo,ximgproc,videostab" \
             -DBUILD_SHARED_LIBS=OFF \
             -DBUILD_ANDROID_PROJECTS=OFF \
             -DBUILD_ANDROID_EXAMPLES=OFF \
@@ -98,7 +98,17 @@ jobs:
             -DBUILD_WEBP=OFF \
             -DBUILD_OPENEXR=OFF \
             -DBUILD_JASPER=OFF \
-            -DBUILD_OPENJPEG=OFF
+            -DBUILD_OPENJPEG=OFF \
+            -DWITH_PNG=OFF \
+            -DWITH_JPEG=OFF \
+            -DWITH_TIFF=OFF \
+            -DWITH_WEBP=OFF \
+            -DWITH_OPENEXR=OFF \
+            -DWITH_JASPER=OFF \
+            -DWITH_OPENJPEG=OFF \
+            -DWITH_FFMPEG=OFF \
+            -DWITH_GSTREAMER=OFF \
+            -DWITH_V4L=OFF
 
           "$CMAKE_BIN" --build /tmp/ocv_build --target install --parallel $(nproc)
           rm -rf /tmp/ocv_src /tmp/ocv_build
@@ -112,6 +122,16 @@ jobs:
           fi
           OCV_DIR=$(dirname "$OCV_CFG")
           echo "Found OpenCVConfig.cmake in: $OCV_DIR"
+          echo "Verifying ximgproc and videostab static libs:"
+          find "${GITHUB_WORKSPACE}/third_party/opencv-android" \( -name "*ximgproc*" -o -name "*videostab*" \)
+          if ! find "${GITHUB_WORKSPACE}/third_party/opencv-android" -name "*ximgproc*.a" | grep -q .; then
+            echo "ERROR: libopencv_ximgproc.a missing!"
+            exit 1
+          fi
+          if ! find "${GITHUB_WORKSPACE}/third_party/opencv-android" -name "*videostab*.a" | grep -q .; then
+            echo "ERROR: libopencv_videostab.a missing!"
+            exit 1
+          fi
           echo "OPENCV_ANDROID_SDK=$OCV_DIR" >> $GITHUB_ENV
 
       - name: Setup Gradle
@@ -133,8 +153,8 @@ jobs:
             "$READELF" -l "$f" | grep LOAD | head -n 4
           done
 
-      - name: Upload MotionVault Milestone 1 APK
+      - name: Upload MotionVault Milestone 2 APK
         uses: actions/upload-artifact@v4
         with:
-          name: MotionVault-M1-arm64-release
+          name: MotionVault-M2-arm64-release
           path: app/build/outputs/apk/release/app-release.apk

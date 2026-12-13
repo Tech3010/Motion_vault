@@ -7,11 +7,15 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 # Enforce 16 KB page-size alignment on arm64-v8a
 set(CMAKE_SHARED_LINKER_FLAGS "${CMAKE_SHARED_LINKER_FLAGS} -Wl,-z,max-page-size=16384")
 
+# Allow NDK CMake toolchain to locate custom-built OpenCV outside the NDK sysroot
 set(CMAKE_FIND_ROOT_PATH_MODE_PACKAGE BOTH)
+set(CMAKE_FIND_ROOT_PATH_MODE_LIBRARY BOTH)
+set(CMAKE_FIND_ROOT_PATH_MODE_INCLUDE BOTH)
 
-find_package(OpenCV REQUIRED COMPONENTS
+find_package(OpenCV REQUIRED NO_CMAKE_FIND_ROOT_PATH COMPONENTS
     core
     imgproc
+    imgcodecs
     video
     calib3d
     features2d

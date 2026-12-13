@@ -12,8 +12,8 @@ android {
         applicationId = "com.motionvault.app"
         minSdk = 34
         targetSdk = 35
-        versionCode = 1
-        versionName = "1.0.0-m1"
+        versionCode = 2
+        versionName = "1.0.0-m2"
 
         ndk {
             abiFilters += listOf("arm64-v8a")

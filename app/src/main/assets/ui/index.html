@@ -36,7 +36,7 @@
       <div class="viewport-stage" id="viewport-stage">
         <div class="viewport-overlay-bar">
           <span class="pill" id="media-meta-pill">No media</span>
-          <span class="pill" id="engine-mode-pill">Cutout</span>
+          <div style="display:flex;gap:6px;align-items:center"><button class="pill hidden" id="btn-change-media" style="cursor:pointer;border:1px solid var(--border)" onclick="pickMedia()">Change</button><span class="pill" id="engine-mode-pill">Cutout</span></div>
         </div>
         <div class="viewport-empty" id="viewport-empty">
           <p id="viewport-empty-text">No media loaded</p>
@@ -149,6 +149,7 @@
         </div>
       </details>
 
+      <div class="preset-row"><select id="preset-select-cutout" onchange="onLoadPreset('cutout', this.value)"><option value="">Load saved preset...</option></select><button class="btn btn-sm" onclick="deleteSelectedPreset('cutout')">Del</button></div>
       <div class="action-footer">
         <button class="btn" onclick="saveCurrentPreset('cutout')">Save Preset</button>
         <button class="btn btn-primary" onclick="enqueueJob('cutout')">Export Cutout</button>
@@ -288,6 +289,7 @@
         </div>
       </details>
 
+      <div class="preset-row"><select id="preset-select-stabilizer" onchange="onLoadPreset('stabilizer', this.value)"><option value="">Load saved preset...</option></select><button class="btn btn-sm" onclick="deleteSelectedPreset('stabilizer')">Del</button></div>
       <div class="action-footer">
         <button class="btn" onclick="saveCurrentPreset('stabilizer')">Save Preset</button>
         <button class="btn btn-primary" onclick="enqueueJob('stabilizer')">Export Stabilized</button>
@@ -365,6 +367,7 @@
         </div>
       </details>
 
+      <div class="preset-row"><select id="preset-select-motionblur" onchange="onLoadPreset('motionblur', this.value)"><option value="">Load saved preset...</option></select><button class="btn btn-sm" onclick="deleteSelectedPreset('motionblur')">Del</button></div>
       <div class="action-footer">
         <button class="btn" onclick="saveCurrentPreset('motionblur')">Save Preset</button>
         <button class="btn btn-primary" onclick="enqueueJob('motionblur')">Render Motion Blur</button>
@@ -436,7 +439,7 @@
       <div class="card">
         <div class="card-head">
           <span class="card-title">Render Queue</span>
-          <button class="btn btn-sm" onclick="closeOverlays()">Back</button>
+          <div style="display:flex;gap:6px"><button class="btn btn-sm" onclick="clearCompletedQueue()">Clear Done</button><button class="btn btn-sm" onclick="closeOverlays()">Back</button></div>
         </div>
         <div id="queue-list" class="muted">No active or completed jobs.</div>
       </div>
@@ -473,6 +476,8 @@
           <span class="card-title">Storage &amp; Maintenance</span>
         </div>
         <div class="kv-row"><span>Vault Path</span><span class="mono" id="set-vault-path">—</span></div>
+        <div class="kv-row"><span>All Files Access</span><span class="mono" id="perm-status-text">Checking...</span></div>
+        <button class="btn btn-primary hidden" id="btn-grant-storage" onclick="requestStorageAccess()">Grant All Files Access</button>
         <button class="btn" onclick="confirmCleanTemp()">Clean Temporary Files (/Temp/)</button>
       </div>
 
